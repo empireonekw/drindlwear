@@ -8,6 +8,8 @@
 # Roll back to the previous build by hand:
 #   mv .next .next-bad && mv .next-old .next && pm2 restart dirndlwear
 set -euo pipefail
+# Absolute path of this script, taken before the cd below.
+SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 cd "$(dirname "$0")/.."
 
 APP=dirndlwear
@@ -16,7 +18,14 @@ HEALTH="http://127.0.0.1:${PORT}/api/health"
 
 if [ "${SKIP_PULL:-0}" != 1 ]; then
   echo "==> Pulling latest code"
+  before="$(sha1sum "$SELF")"
   git pull --ff-only
+  # Bash keeps running the copy of this script it loaded before the pull. If the pull
+  # changed the script, start again with the new version (without pulling twice).
+  if [ "$(sha1sum "$SELF")" != "$before" ]; then
+    echo "==> deploy.sh was updated by the pull; running the new version"
+    exec env SKIP_PULL=1 bash "$SELF" "$@"
+  fi
 fi
 
 echo "==> Installing packages"
