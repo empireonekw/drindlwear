@@ -17,7 +17,7 @@ import {
 
 import { Button, Drawer, useToast } from "@/components/admin/ui";
 import { useFallbackPolling, useLiveSocket, useSocketEvent } from "@/components/live-socket";
-import type { AdminAccount } from "@/app/api/admin/customers/route";
+import type { AdminAccount } from "@/lib/users";
 import { ChatMessage, ConversationSummary, MAX_MESSAGE_LENGTH, SOCKET_EVENTS } from "@/lib/messages";
 
 /**
@@ -121,10 +121,14 @@ export default function MessagesPage() {
     loadList();
   }, [loadList]);
 
-  // Open the conversation named in the address (/admin/messages?c=<id>), e.g. from the Customers page.
+  // Open the conversation named in the address (/admin/messages?c=<id>), or search for
+  // a customer (?q=<email>, e.g. from the Users page).
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("c");
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("c");
     if (id && /^[a-f0-9]{24}$/i.test(id)) setSelectedId(id);
+    const q = params.get("q");
+    if (q) setQuery(q);
   }, []);
 
   useEffect(() => {
@@ -163,7 +167,13 @@ export default function MessagesPage() {
     [upsert],
   );
   const onConversation = useCallback(
-    (payload: { conversation: ConversationSummary }) => {
+    (payload: { conversation: ConversationSummary } | { deleted: string }) => {
+      // The customer's account was deleted on the Users page: drop the conversation.
+      if ("deleted" in payload) {
+        setConversations((list) => list?.filter((entry) => entry.id !== payload.deleted) ?? list);
+        setThread((current) => (current && current.conversation.id === payload.deleted ? null : current));
+        return;
+      }
       upsert(payload.conversation);
       setThread((current) =>
         current && current.conversation.id === payload.conversation.id ? { ...current, conversation: payload.conversation } : current,
@@ -432,7 +442,7 @@ function ThreadView({
           <p className="m-0 mt-0.5 truncate text-[13px] text-taupe">
             {conversation.customerEmail}
             {conversation.customerPhone ? ` · ${conversation.customerPhone}` : ""} ·{" "}
-            <Link href={`/admin/customers?q=${encodeURIComponent(conversation.customerEmail)}`} className="font-medium text-burgundy hover:underline">
+            <Link href={`/admin/users?q=${encodeURIComponent(conversation.customerEmail)}`} className="font-medium text-burgundy hover:underline">
               View customer
             </Link>
           </p>
@@ -663,7 +673,7 @@ function NewConversation({
     if (!open) return;
     setChosen(null);
     setQuery("");
-    fetch("/api/admin/customers", { cache: "no-store" })
+    fetch("/api/admin/users", { cache: "no-store" })
       .then((response) => response.json())
       .then((data: { accounts?: AdminAccount[] }) => setAccounts((data.accounts ?? []).filter((account) => account.role !== "admin")))
       .catch(() => setAccounts([]));
