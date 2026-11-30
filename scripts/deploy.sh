@@ -24,6 +24,11 @@ npm ci --no-audit --no-fund
 
 echo "==> Building into .next-build (the live site keeps running meanwhile)"
 rm -rf .next-build
+# tsconfig.json type-checks every build folder's generated `types/` (Next.js adds them).
+# The live build's .next/types still describes the OLD pages, so after a page is renamed
+# or deleted the new build fails with "Cannot find module .../page.js". These folders
+# are only used for type checking, never by the running site, so clear the stale ones.
+rm -rf .next/types .next-dev/types .next-preview/types .next-old/types
 if ! NEXT_DIST_DIR=.next-build npm run build; then
   echo
   echo "!! Build failed. The live site was NOT touched and is still running the old version."
