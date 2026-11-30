@@ -80,7 +80,7 @@ export function AdminShell({
       links: [
         { name: "Orders", url: "/admin/orders", icon: ShoppingCart, count: newOrders || undefined },
         { name: "Messages", url: "/admin/messages", icon: MessageSquare, count: unreadMessages || undefined },
-        { name: "Customers", url: "/admin/customers", icon: Users },
+        { name: "Users", url: "/admin/users", icon: Users },
       ],
     },
     {
@@ -140,7 +140,11 @@ export function AdminShell({
       </div>
       <p className="m-0 px-6 pb-4 text-[11px] font-semibold uppercase tracking-[2px] text-[#d9b6b6]">Admin</p>
 
-      <nav aria-label="Admin navigation" className="flex-1 overflow-y-auto px-3 pb-4">
+      {/* Scrolls with the wheel, touchpad or touch when the window is short; the bar itself is hidden. */}
+      <nav
+        aria-label="Admin navigation"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {groups.map((group, index) => (
           <div key={group.title ?? index} className="mb-4">
             {group.title && (

@@ -115,7 +115,8 @@ The live site runs on the aaPanel server 13.140.168.178 as PM2 app `dirndlwear` 
 | `/admin` | Admin dashboard (admin accounts only) |
 | `/admin/products` | Product management |
 | `/admin/orders` | Order list and status controls |
-| `/admin/customers` | Customer summary |
+| `/admin/users` | Users: add, edit and delete accounts, make or remove admins (`/admin/customers` redirects here) |
+| `/api/admin/users`, `/api/admin/users/[id]` | List and add accounts; change role, update details or delete one (admins only) |
 | `/admin/categories` | Category summary |
 | `/admin/content` | Homepage headline management |
 | `/admin/settings` | Store settings |

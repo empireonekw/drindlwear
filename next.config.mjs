@@ -43,6 +43,10 @@ const nextConfig = {
   poweredByHeader: false,
   // Never ship source maps to browsers in production.
   productionBrowserSourceMaps: false,
+  // The admin "Customers" page is now "Users"; old links and bookmarks still work.
+  async redirects() {
+    return [{ source: "/admin/customers", destination: "/admin/users", permanent: false }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
